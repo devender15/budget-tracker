@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// Ledger — every document lives under users/{uid} and is readable/writable
+// ONLY by that signed-in user. This is what protects your financial data and
+// your stored LLM API keys. Deploy with: firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      // All nested collections (accounts, transactions, categories, budgets,
+      // dashboards, private/llm, …) inherit the same owner-only rule.
+      match /{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // Everything else is denied by default.
+  }
+}
